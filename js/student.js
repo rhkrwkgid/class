@@ -1,4 +1,4 @@
-import { LESSON, COPY } from "./lesson.js";
+import { LESSON, COPY, LINKS } from "./lesson.js";
 import { connect, isDemo } from "./sync.js";
 
 const $ = (id) => document.getElementById(id);
@@ -9,6 +9,22 @@ let view = 1;                         // 내가 보고 있는 장
 let following = true;
 
 $("sub").textContent = LESSON.subtitle;
+
+// 자료 링크 버튼 (url이 있는 것만)
+(function renderLinks() {
+  const box = $("links");
+  const items = (LINKS || []).filter((l) => l.url);
+  if (!items.length) return;
+  for (const l of items) {
+    const a = document.createElement("a");
+    a.className = "btn primary";
+    a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = l.label;
+    if (l.note) { const s = document.createElement("small"); s.textContent = l.note; a.appendChild(s); }
+    box.appendChild(a);
+  }
+  box.classList.remove("hidden");
+})();
 if (isDemo) document.body.insertAdjacentHTML("afterbegin", '<div class="demo-flag">체험 모드 · 같은 PC의 탭끼리만 연결돼요</div>');
 
 // ---------------- 화면 그리기 ----------------

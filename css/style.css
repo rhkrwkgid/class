@@ -228,3 +228,8 @@ body.fs .t-stage img { border-radius: 0; box-shadow: none; }
   .pollcard h3 { font-size: 17px; }
   .opts { grid-template-columns: 1fr 1fr; }
 }
+
+/* 자료 링크 버튼 */
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.links a { text-decoration: none; }
+.links small { font-weight: 500; opacity: .85; font-size: 12px; margin-left: 4px; }
