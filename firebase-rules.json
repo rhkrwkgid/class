@@ -1,0 +1,34 @@
+{
+  "rules": {
+    "teachers": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.val() === '여기에강사PIN'"
+      }
+    },
+    "rooms": {
+      "$room": {
+        "state": {
+          ".read": true,
+          ".write": "auth != null && root.child('teachers').child(auth.uid).exists()"
+        },
+        "answers": {
+          ".read": "auth != null && root.child('teachers').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
+          "$poll": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($room).child('state/poll/id').val() === $poll && root.child('rooms').child($room).child('state/poll/open').val() === true",
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            }
+          }
+        },
+        "presence": {
+          ".read": "auth != null && root.child('teachers').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('teachers').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    }
+  }
+}
