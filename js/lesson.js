@@ -16,6 +16,7 @@ export const LESSON = {
 export const LINKS = [
   { label: "오늘의 노션 자료", url: "https://www.notion.so/43969a64769d8176b890d16bf7a3f95b" },
   { label: "패들렛 · 자료 올리기", url: "https://zrr.kr/OCr3mX", note: "zrr.kr/OCr3mX" },
+  { label: "문자 도우미 챗봇 예시", url: "bot.html" },
 ];
 
 // ---------------------------------------------------------------------
