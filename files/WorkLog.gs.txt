@@ -1,0 +1,135 @@
+// =========================================================
+// 작업메모 시트의 내용을 읽어서 작업일지 시트를 만드는 앱스 스크립트
+// 가상 회사 「온보딩산업」 생산1팀 교육용 (구글 시트)
+// =========================================================
+
+// 파일을 열면 위쪽 메뉴에 「작업일지」가 생겨요
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('작업일지')
+    .addItem('작업일지 만들기', 'makeWorkLog')
+    .addToUi();
+}
+
+function makeWorkLog() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ui = SpreadsheetApp.getUi();
+  const tz = ss.getSpreadsheetTimeZone();
+  const TITLE = '작업일지 만들기';
+
+  const m = ss.getSheetByName('작업메모');
+  if (!m) { ui.alert(TITLE, '「작업메모」 시트가 없어요.', ui.ButtonSet.OK); return; }
+  let w = ss.getSheetByName('작업일지');
+  if (!w) w = ss.insertSheet('작업일지');
+
+  // A1:B19를 한 번에 읽어요 (get(2)는 B2 칸)
+  const labels = m.getRange('A1:A19').getValues().map(r => r[0]);
+  const values = m.getRange('B1:B19').getValues().map(r => r[0]);
+  const shown = m.getRange('B1:B19').getDisplayValues().map(r => r[0]);
+  const get = row => values[row - 1];
+  const show = row => String(shown[row - 1]).trim();
+
+  // 1. 꼭 필요한 칸이 비었는지 확인해요
+  const need = [2, 3, 4, 5, 6, 7]; // 날짜, 근무조, 라인, 제품, 목표 수량, 생산 수량
+  const missing = need.filter(r => show(r) === '').map(r => '- ' + labels[r - 1]);
+  if (missing.length) {
+    ui.alert(TITLE, '작업메모에서 다음 칸이 비어 있어요.\n' + missing.join('\n'), ui.ButtonSet.OK);
+    return;
+  }
+  const d = get(2);
+  if (!(d instanceof Date)) {
+    ui.alert(TITLE, '날짜를 2026-12-21 처럼 적어 주세요.', ui.ButtonSet.OK);
+    return;
+  }
+  const target = Number(get(6));
+  const made = Number(get(7));
+  if (isNaN(target) || isNaN(made)) {
+    ui.alert(TITLE, '목표 수량과 생산 수량은 숫자만 적어 주세요.', ui.ButtonSet.OK);
+    return;
+  }
+  if (target <= 0) {
+    ui.alert(TITLE, '목표 수량은 0보다 커야 해요.', ui.ButtonSet.OK);
+    return;
+  }
+
+  // 2. 숫자를 계산해요
+  const dayName = ['월', '화', '수', '목', '금', '토', '일'][Number(Utilities.formatDate(d, tz, 'u')) - 1];
+  const num = n => Number(n || 0);
+  const bad = num(get(8)) + num(get(9)) + num(get(10));
+  const rate = made / target;
+  const comma = n => Number(n).toLocaleString('ko-KR');
+
+  // 설비가 멈춘 시간을 분으로 계산해요 (칸에 보이는 10:20 같은 글자로 계산)
+  const toMin = t => {
+    const hit = String(t).match(/(\d{1,2}):(\d{2})/);
+    return hit ? Number(hit[1]) * 60 + Number(hit[2]) : null;
+  };
+  let stopText = '없음';
+  const s = toMin(show(11)), e = toMin(show(12));
+  if (s !== null && e !== null) {
+    if (e < s) {
+      ui.alert(TITLE, '설비가 멈춘 끝 시각이 시작 시각보다 빨라요. 시간을 확인해 주세요.', ui.ButtonSet.OK);
+      return;
+    }
+    const pad = n => String(n).padStart(2, '0');
+    const hm = x => pad(Math.floor(x / 60)) + ':' + pad(x % 60);
+    stopText = hm(s) + '~' + hm(e) + ' (' + (e - s) + '분)';
+  }
+
+  // 3. 작업일지에 쓸 줄을 순서대로 모아요
+  //    ['S', 제목] 은 소제목, ['R', 항목, 내용] 은 한 줄, [] 은 빈 줄
+  const lines = [
+    ['S', '기본 정보'],
+    ['R', '날짜', Utilities.formatDate(d, tz, 'yyyy-MM-dd') + ' (' + dayName + ')'],
+    ['R', '근무조', show(3)],
+    ['R', '라인과 제품', show(4) + ', ' + show(5)],
+    [],
+    ['S', '생산 실적'],
+    ['R', '목표', comma(target) + '개'],
+    ['R', '생산', comma(made) + '개'],
+    ['R', '불량', comma(bad) + '개 (긁힘 ' + num(get(8)) + ', 찍힘 ' + num(get(9)) + ', 이물 ' + num(get(10)) + ')'],
+    ['R', '달성률', (rate * 100).toFixed(1) + '% (생산 ÷ 목표)'],
+    [],
+    ['S', '설비 특이사항'],
+    ['R', '멈춘 시간', stopText],
+    ['R', '멈춘 설비', show(13)],
+    ['R', '메모 내용', show(14)],
+    ['R', '조치', show(15)],
+    ['R', '원인', '확인 필요 (메모에 적힌 내용만 옮겼어요)'],
+    ['R', '기타', show(16)],
+    [],
+    ['S', '내일 할 일'],
+    ['R', '1', show(17)],
+    ['R', '2', show(18)],
+    [],
+    ['R', '작성자', show(19)],
+    ['R', '만든 시각', Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm')],
+  ];
+
+  // 4. 작업일지 시트를 지우고 새로 써요
+  w.clear();
+  w.setColumnWidth(1, 140);
+  w.setColumnWidth(2, 460);
+  w.getRange('A1').setValue('작업일지').setFontSize(18).setFontWeight('bold');
+  w.getRange('A2').setValue('가상 회사 「온보딩산업」 생산1팀').setFontColor('#6b7280');
+
+  let r = 4;
+  lines.forEach(line => {
+    if (line[0] === 'S') {
+      w.getRange(r, 1).setValue(line[1]).setFontWeight('bold').setFontSize(12).setFontColor('#2a46ce');
+    } else if (line[0] === 'R') {
+      const row = w.getRange(r, 1, 1, 2);
+      row.setNumberFormat('@'); // 글자 그대로 보이게 (날짜나 숫자로 바뀌지 않게)
+      row.setValues([[String(line[1]), String(line[2])]])
+        .setBorder(true, true, true, true, true, true, '#c9cfe3', SpreadsheetApp.BorderStyle.SOLID);
+      w.getRange(r, 1).setFontWeight('bold').setBackground('#eef1fb');
+      w.getRange(r, 2).setWrap(true);
+    }
+    r++;
+  });
+
+  w.activate();
+
+  // 5. 마지막 확인을 알려 줘요
+  ui.alert(TITLE, '작업일지를 만들었어요.\n보내기 전에 숫자, 시간, 설비 이름을 작업메모와 한 번 더 맞춰 보세요.', ui.ButtonSet.OK);
+}
