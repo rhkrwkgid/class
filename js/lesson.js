@@ -7,7 +7,7 @@ export const LESSON = {
   subtitle: "2026 직업계고 예비신입사원 온보딩 캠프 · 3일차",
   instructor: "강사 곽자향",
   slideCount: 46,
-  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg`,
+  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg?v=20261218d`,
 };
 
 // ---------------------------------------------------------------------
