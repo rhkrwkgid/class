@@ -152,6 +152,6 @@ export const POLLS = {
   14: { id: "q14-used", type: "choice", q: "생성형 AI를 써 본 적 있나요?", options: ["자주 써요", "몇 번 써 봤어요", "거의 안 써 봤어요", "오늘이 처음이에요"] },
   17: { id: "q17-best", type: "choice", q: "세 답 중 가장 쓸 만한 답은 무엇이었나요?", options: ["① 한 줄 부탁", "② 상황 넣기", "③ 질문 카드"] },
   24: { id: "q24-card", type: "quiz", q: "질문 카드 다섯 칸이 아닌 것은?", options: ["역할", "상황", "정답", "형식", "말투"], answer: 2 },
-  37: { id: "q37-vote", type: "group", q: "배울 점이 가장 많았던 조는?", groups: 5 },
+  37: { id: "q37-best", type: "text", q: "배울 점이 가장 많았던 보고와 그 이유를 한 줄로 적어 주세요", max: 60 },
   44: { id: "q44-tomorrow", type: "text", q: "내일 회사에서 무엇을 할 것인가요? 한 문장으로 적어 주세요", max: 60 },
 };
