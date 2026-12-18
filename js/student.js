@@ -54,7 +54,7 @@ function renderCopies() {
   copiesFor = view;
   const items = COPY[view] || [];
   if (!items.length) { box.innerHTML = ""; return; }
-  box.innerHTML = `<h4>강사 실습 · 복사해서 ChatGPT에 붙여 넣어요</h4>` + items.map((c, i) => `
+  box.innerHTML = `<h4>복사 상자 · 복사 버튼을 눌러 ChatGPT나 메모장에 붙여 넣어요</h4>` + items.map((c, i) => `
     <div class="copybox">
       <div class="hd">${esc(c.label)}<button class="btn small primary" data-i="${i}">복사</button></div>
       <pre>${esc(c.text)}</pre>
