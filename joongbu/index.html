@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI를 동료로 · 수업 화면</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="s-top">
+  <div class="ttl" id="ttl">AI를 동료로<small id="sub"></small></div>
+  <div class="spacer"></div>
+  <div class="conn"><span class="dot" id="dot"></span><span id="connText">연결 중</span></div>
+</header>
+
+<main class="s-wrap">
+  <nav class="links hidden" id="links"></nav>
+  <section id="poll" class="pollcard hidden"></section>
+
+  <div class="s-nav">
+    <button class="btn" id="prev" aria-label="이전 장">← 이전</button>
+    <div class="pos" id="pos">1 / 40</div>
+    <button class="btn" id="next" aria-label="다음 장">다음 →</button>
+    <button class="btn follow" id="follow">강사 화면 따라가는 중</button>
+  </div>
+
+  <div class="stage">
+    <img id="slide" alt="강의 슬라이드">
+    <div class="badge hidden" id="badge">지난 장을 보고 있어요</div>
+  </div>
+
+  <section class="copies" id="copies"></section>
+
+  <div class="tip">
+    <b>화면 반으로 나누기</b> · 이 창을 한 번 누르고 <kbd>윈도우 키</kbd> + <kbd>←</kbd> 를 누르면 왼쪽 절반에 붙어요.
+    AI 창은 <kbd>윈도우 키</kbd> + <kbd>→</kbd> 로 오른쪽에 붙이면 보면서 따라 할 수 있어요.
+    <br>지난 장은 <kbd>←</kbd> <kbd>→</kbd> 키나 이전·다음 버튼으로 다시 볼 수 있어요.
+  </div>
+
+  <div class="footer-note">
+    강사 곽자향<br>
+    본 자료는 교육 참여자에게만 제공되며, 강사 동의 없는 복제·재배포·2차 교육 활용을 금합니다.
+  </div>
+</main>
+
+<script type="module" src="js/student.js?v=20261223a"></script>
+</body>
+</html>
