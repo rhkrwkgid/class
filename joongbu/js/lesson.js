@@ -8,7 +8,7 @@ export const LESSON = {
   subtitle: "중부대학교 교수 AX 특강 · 2026 생성형 AI 트렌드와 교수 업무 활용",
   instructor: "강사 곽자향",
   slideCount: 40,
-  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg?v=20261223b`,
+  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg?v=20261223c`,
 };
 
 // ---------------------------------------------------------------------
