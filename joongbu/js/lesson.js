@@ -7,8 +7,9 @@ export const LESSON = {
   title: "AI를 동료로",
   subtitle: "중부대학교 교수 AX 특강 · 2026 생성형 AI 트렌드와 교수 업무 활용",
   instructor: "강사 곽자향",
+  shortUrl: "zrr.kr/5oVX4y", // 입장 안내에 크게 띄우는 짧은 주소 (대소문자 구분)
   slideCount: 40,
-  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg?v=20261221y`,
+  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg?v=20261221z`,
 };
 
 // ---------------------------------------------------------------------

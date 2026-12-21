@@ -1,4 +1,4 @@
-import { LESSON, POLLS } from "./lesson.js?v=20261221y";
+import { LESSON, POLLS } from "./lesson.js?v=20261221z";
 import { connect, isDemo } from "./sync.js";
 
 const $ = (id) => document.getElementById(id);
@@ -22,8 +22,10 @@ const studentUrl = (() => {
   return s.replace(/\/$/, "");
 })();
 (() => {
-  const i = studentUrl.indexOf("/");
-  $("joinUrl").innerHTML = i > 0 ? `${esc(studentUrl.slice(0, i))}<span>${esc(studentUrl.slice(i))}</span>` : esc(studentUrl);
+  const shown = LESSON.shortUrl || studentUrl;
+  const i = shown.indexOf("/");
+  $("joinUrl").innerHTML = i > 0 ? `${esc(shown.slice(0, i))}<span>${esc(shown.slice(i))}</span>` : esc(shown);
+  if (LESSON.shortUrl) $("joinLong").textContent = "대문자·소문자를 그대로 입력해 주세요 · 원래 주소: " + studentUrl;
 })();
 
 // ---------------- 장 넘기기 ----------------
