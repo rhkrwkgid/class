@@ -1,4 +1,4 @@
-import { LESSON, POLLS } from "./lesson.js?v=20261221w";
+import { LESSON, POLLS } from "./lesson.js?v=20261221x";
 import { connect, isDemo } from "./sync.js";
 
 const $ = (id) => document.getElementById(id);
