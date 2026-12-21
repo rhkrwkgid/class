@@ -1,4 +1,4 @@
-import { LESSON, COPY, LINKS } from "./lesson.js?v=20261223a";
+import { LESSON, COPY, LINKS } from "./lesson.js?v=20261221w";
 import { connect, isDemo } from "./sync.js";
 
 const $ = (id) => document.getElementById(id);
@@ -82,9 +82,9 @@ function renderPoll() {
   if (el.dataset.full === fullSig) return;
   el.dataset.full = fullSig;
   const tag = p.open ? "지금 답해 주세요" : "마감";
-  const kind = { quiz: "퀴즈", group: "투표", text: "한 문장", choice: "설문" }[p.type] || "질문";
+  const kind = { quiz: "퀴즈", group: "투표", text: "한 문장", word: "한 단어", choice: "설문" }[p.type] || "질문";
 
-  if (p.type === "text") {
+  if (p.type === "text" || p.type === "word") {
     // 입력 중인 글이 날아가지 않게, 같은 질문이면 다시 그리지 않음
     const sig = `${p.id}|${p.open}|${!!mine}`;
     if (el.dataset.sig === sig) return;
@@ -92,8 +92,8 @@ function renderPoll() {
     el.innerHTML = `
       <span class="tag ${p.open ? "" : "closed"}">${kind} · ${tag}</span>
       <h3>${esc(p.q)}</h3>
-      ${p.open ? `<div class="textin"><input id="tin" maxlength="${p.max || 60}" placeholder="여기에 적어요 (${p.max || 60}자 안)" value="${esc(mine || "")}"><button class="btn primary" id="tsend">${mine ? "고쳐 보내기" : "보내기"}</button></div>` : ""}
-      <div class="note ${mine ? "ok" : ""}">${mine ? "보냈어요. 강사 화면에 함께 모아서 보여 줄 수 있어요. 이름은 나오지 않아요." : p.open ? "이름은 나오지 않아요. 개인정보는 적지 말아 주세요." : "답하지 않았어요."}</div>`;
+      ${p.open ? `<div class="textin"><input id="tin" maxlength="${p.max || 60}" placeholder="${p.type === "word" ? "한 단어로 적어요" : "여기에 적어요"} (${p.max || 60}자 안)" value="${esc(mine || "")}"><button class="btn primary" id="tsend">${mine ? "고쳐 보내기" : "보내기"}</button></div>` : ""}
+      <div class="note ${mine ? "ok" : ""}">${mine ? (p.type === "word" ? "보냈어요. 강사 화면의 단어 구름에 더해져요. 이름은 나오지 않아요." : "보냈어요. 강사 화면에 함께 모아서 보여 줄 수 있어요. 이름은 나오지 않아요.") : p.open ? "이름은 나오지 않아요. 개인정보는 적지 말아 주세요." : "답하지 않았어요."}</div>`;
     if (p.open) {
       const send = async () => {
         const v = $("tin").value.trim(); if (!v) return;

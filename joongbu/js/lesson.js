@@ -292,8 +292,11 @@ export const COPY = {
 //   type: "choice"(설문), "quiz"(정답 있음), "group"(조 투표), "text"(한 문장)
 // ---------------------------------------------------------------------
 export const POLLS = {
+  // type "word": 한 단어로 받아 단어 구름으로 보여 줘요
   4: { id: "q04-daily", type: "choice", q: "학교에 들어온 AI 도구 가운데, 내가 매일 쓰는 것은 몇 개인가요?", options: ["0개", "1개", "2개 이상"] },
+  10: { id: "q10-habit", type: "word", q: "우리 학교에서 AI가 '운동 습관'이 되지 못하는 이유를 한 단어로", max: 12 },
   11: { id: "q11-check", type: "choice", q: "점검 5문항 가운데 해당하는 것은 몇 개인가요?", options: ["0~1개", "2개", "3개", "4개", "5개 모두"] },
   19: { id: "q19-first", type: "text", q: "AI 비서에게 가장 먼저 맡기고 싶은 일 한 가지를 적어 주세요", max: 60 },
   39: { id: "q39-worry", type: "text", q: "아직 걱정되는 것을 한 줄로 적어 주세요", max: 60 },
+  40: { id: "q40-change", type: "word", q: "다음 학기 첫 주, AI와 함께 바꿔 볼 것 하나를 한 단어로", max: 12 },
 };

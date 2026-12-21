@@ -1,4 +1,4 @@
-import { LESSON, POLLS } from "./lesson.js?v=20261223a";
+import { LESSON, POLLS } from "./lesson.js?v=20261221w";
 import { connect, isDemo } from "./sync.js";
 
 const $ = (id) => document.getElementById(id);
@@ -84,7 +84,7 @@ function renderPollPanel() {
   watch(def.id);
   el.classList.remove("hidden");
   el.classList.toggle("collapsed", pollCollapsed);
-  const kind = { quiz: "퀴즈", group: "조 투표", text: "한 문장", choice: "설문" }[def.type] || "질문";
+  const kind = { quiz: "퀴즈", group: "조 투표", text: "한 문장", word: "한 단어", choice: "설문" }[def.type] || "질문";
   const state = S.poll && S.poll.id === def.id ? S.poll : null;
   const n = Object.keys(answers).length;
   const fromOther = live && POLLS[slide]?.id !== def.id;
@@ -118,10 +118,10 @@ function renderPollPanel() {
 async function pollAction(a, def) {
   if (a === "fold") { pollCollapsed = !pollCollapsed; renderPollPanel(); return; }
   if (a === "open") {
-    const opts = def.type === "text" ? [] : optionsFor(def);
+    const opts = isText(def.type) ? [] : optionsFor(def);
     const p = { id: def.id, type: def.type, q: def.q, options: opts, open: true, show: false, slide: def.slide || slide };
     if (def.type === "quiz") p.answer = def.answer;
-    if (def.type === "text") p.max = def.max || 60;
+    if (isText(def.type)) p.max = def.max || (def.type === "word" ? 12 : 60);
     await api.setState({ poll: p });
   }
   if (a === "close") await api.setState({ poll: { ...S.poll, open: false } });
@@ -130,7 +130,7 @@ async function pollAction(a, def) {
   if (a === "result") {
     resultOpen = !resultOpen;
     renderResult();
-    if (S.poll && S.poll.id === def.id && S.poll.type !== "text") {
+    if (S.poll && S.poll.id === def.id && !isText(S.poll.type)) {
       await api.setState({ poll: { ...S.poll, show: resultOpen, result: resultOpen ? counts(S.poll) : null } });
     }
   }
@@ -146,7 +146,7 @@ function watch(id) {
     renderPollPanel();
     if (resultOpen) {
       renderResult();
-      if (S.poll && S.poll.id === id && S.poll.show && S.poll.type !== "text") {
+      if (S.poll && S.poll.id === id && S.poll.show && !isText(S.poll.type)) {
         const c = counts(S.poll);
         if (JSON.stringify(c) !== JSON.stringify(S.poll.result || null)) api.setState({ poll: { ...S.poll, result: c } });
       }
@@ -163,11 +163,16 @@ function renderResult() {
   el.classList.remove("hidden");
   const n = Object.keys(answers).length;
   let body = "";
-  if (def.type === "text") {
+  let useCloud = false;
+  if (isText(def.type)) {
     const list = Object.entries(answers);
-    body = list.length
-      ? `<div class="texts">${list.map(([u, t]) => `<div class="t">${esc(t)}<button data-u="${esc(u)}" title="이 답 숨기기">✕</button></div>`).join("")}</div>`
-      : `<div class="sub">아직 들어온 답이 없어요</div>`;
+    useCloud = list.length > 0 && (cloudView[def.id] ?? def.type === "word");
+    const toggle = list.length ? `<button class="btn ghost small" id="viewToggle" style="margin-bottom:2vh">${useCloud ? "카드로 보기" : "단어 구름으로 보기"}</button>` : "";
+    body = !list.length
+      ? `<div class="sub">아직 들어온 답이 없어요</div>`
+      : useCloud
+        ? `${toggle}<div class="cloud" id="cloud"></div><div class="sub" style="margin-top:1.5vh;font-size:14px">단어를 누르면 화면에서 숨겨져요</div>`
+        : `${toggle}<div class="texts">${list.map(([u, t]) => `<div class="t">${esc(t)}<button data-u="${esc(u)}" title="이 답 숨기기">✕</button></div>`).join("")}</div>`;
   } else {
     const opts = def.options && def.options.length ? def.options : optionsFor(def);
     const c = counts({ ...def, options: opts });
@@ -183,7 +188,64 @@ function renderResult() {
     <h2>${esc(def.q)}</h2><div class="sub">응답 ${n}명</div>${body}`;
   $("rClose").onclick = () => pollAction("result", def);
   el.querySelectorAll("button[data-u]").forEach((b) => (b.onclick = () => api.removeAnswer(def.id, b.dataset.u)));
+  const vt = $("viewToggle");
+  if (vt) vt.onclick = () => { cloudView[def.id] = !useCloud; renderResult(); };
+  if (useCloud) drawCloud($("cloud"), Object.values(answers), def.type === "word", def.id);
 }
+
+// ---------------- 단어 구름 ----------------
+(() => { const st = document.createElement("style"); st.textContent = `.t-result{background:#0b0e1f}.t-result .cloud{position:relative;width:min(1200px,92vw);height:58vh}`; document.head.appendChild(st); })();
+const cloudView = {};          // 질문별 보기 방식 (카드 / 단어 구름)
+const hiddenWords = new Set(); // 강사가 눌러서 숨긴 단어 (질문별, 이 화면에서만)
+const STOP = new Set("것 수 때 그 더 좀 너무 정말 아직 제가 저는 내가 나는 우리 있다 없다 있는 없는 합니다 하기 같은 대한 위한 하는 해서 되는 것이 것을 등 및 또는 그리고 그냥 많이 잘 없어요 있어요 같아요 올까 될까 하나 싶어요 싶습니다 싶다 싶은 맡기고 맡기기 해보고 해 보고".split(" "));
+const JOSA = ["에서는", "으로는", "에게서", "이라는", "이라고", "라는", "라고", "에서", "으로", "에게", "까지", "부터", "처럼", "보다", "하고", "이랑", "랑", "들", "은", "는", "이", "가", "을", "를", "에", "의", "와", "과", "도", "로", "만"];
+const ENDS = ["해서요", "어서요", "아서요", "입니다", "됩니다", "합니다", "습니다", "하기", "하는", "해서", "하고", "되는", "해요", "하면", "이다", "어요", "아요", "돼요", "까요", "을까", "ㄹ까", "까"];
+function tokens(text, whole) {
+  const t = String(text || "").trim();
+  if (!t) return [];
+  if (whole) return [t.replace(/\s+/g, " ").replace(/[.!?,~]+$/, "")];
+  return t.split(/[\s.,!?·~"'()\[\]/]+/).map((w) => {
+    for (const e of ENDS) if (w.length > e.length + 1 && w.endsWith(e)) { w = w.slice(0, -e.length); break; }
+    for (let pass = 0; pass < 2; pass++)
+      for (const j of JOSA) if (w.length > j.length + 1 && w.endsWith(j)) { w = w.slice(0, -j.length); break; }
+    return w;
+  }).filter((w) => w.length >= 2 && !STOP.has(w));
+}
+function drawCloud(box, list, whole, pid) {
+  if (!box) return;
+  const freq = new Map();
+  list.forEach((a) => tokens(a, whole).forEach((w) => {
+    const k = w.toLowerCase();
+    if (!hiddenWords.has(pid + "|" + k)) freq.set(k, { w: (freq.get(k)?.w || w), n: (freq.get(k)?.n || 0) + 1 });
+  }));
+  const words = [...freq.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 60);
+  box.innerHTML = "";
+  if (!words.length) { box.innerHTML = `<div class="sub">보여 줄 단어가 없어요</div>`; return; }
+  const W = box.clientWidth, H = box.clientHeight;
+  const max = words[0][1].n, min = words[words.length - 1][1].n;
+  const big = Math.min(W / 7, H / 3.2, 120), small = Math.max(18, big / 4.2);
+  const colors = ["#ffffff", "#f28c3a", "#ffd2a8", "#a9b8ff", "#f5b97a", "#dfe4ff"];
+  const placed = [];
+  const hit = (r) => placed.some((p) => !(r.x + r.w < p.x || p.x + p.w < r.x || r.y + r.h < p.y || p.y + p.h < r.y));
+  words.forEach(([k, { w, n }], i) => {
+    const size = max === min ? (big + small) / 2.2 : small + (big - small) * Math.sqrt((n - min) / (max - min));
+    const s = document.createElement("span");
+    s.textContent = w; s.title = `${n}명 · 누르면 숨김`;
+    s.style.cssText = `position:absolute;white-space:nowrap;font-weight:${n === max ? 800 : 700};font-size:${size}px;line-height:1;color:${colors[i % colors.length]};cursor:pointer;transition:opacity .2s`;
+    box.appendChild(s);
+    const bw = s.offsetWidth + 10, bh = s.offsetHeight + 6;
+    let ok = false;
+    for (let t = 0; t < 1400 && !ok; t += 1) {
+      const a = t * 0.32, r = 3.2 * a;
+      const x = W / 2 + r * Math.cos(a) * 1.5 - bw / 2, y = H / 2 + r * Math.sin(a) - bh / 2;
+      const rect = { x, y, w: bw, h: bh };
+      if (x >= 0 && y >= 0 && x + bw <= W && y + bh <= H && !hit(rect)) { placed.push(rect); s.style.left = x + 5 + "px"; s.style.top = y + 3 + "px"; ok = true; }
+    }
+    if (!ok) s.remove();
+    s.onclick = () => { hiddenWords.add(pid + "|" + k); renderResult(); };
+  });
+}
+const isText = (t) => t === "text" || t === "word";
 
 // ---------------- 그 밖의 버튼 ----------------
 $("pollBtn").onclick = () => { pollCollapsed = !pollCollapsed; renderPollPanel(); };
