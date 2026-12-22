@@ -9,7 +9,7 @@ export const LESSON = {
   instructor: "강사 곽자향",
   shortUrl: "zrr.kr/5oVX4y", // 입장 안내에 크게 띄우는 짧은 주소 (대소문자 구분)
   slideCount: 41,
-  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg?v=20261222a`,
+  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg?v=20261222b`,
 };
 
 // ---------------------------------------------------------------------
