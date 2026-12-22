@@ -1,4 +1,4 @@
-import { LESSON, COPY, LINKS } from "./lesson.js?v=20261222b";
+import { LESSON, COPY, LINKS } from "./lesson.js?v=20261222c";
 import { connect, isDemo } from "./sync.js";
 
 const $ = (id) => document.getElementById(id);
