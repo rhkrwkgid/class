@@ -9,7 +9,7 @@ export const LESSON = {
   instructor: "강사 곽자향",
   shortUrl: "zrr.kr/5oVX4y", // 입장 안내에 크게 띄우는 짧은 주소 (대소문자 구분)
   slideCount: 41,
-  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg?v=20261222d`,
+  slidePath: (n) => `slides/${String(n).padStart(2, "0")}.jpg?v=20261223a`,
 };
 
 // ---------------------------------------------------------------------
@@ -17,7 +17,7 @@ export const LESSON = {
 // ---------------------------------------------------------------------
 export const LINKS = [
   { label: "노션 실습 자료", url: "https://www.notion.so/43b69a64769d815390f2e15e05fb8622" },
-  { label: "실습 파일 내려받기 (워드 15개)", url: "files/AI%EB%A5%BC%20%EB%8F%99%EB%A3%8C%EB%A1%9C%20%EC%8B%A4%EC%8A%B5%20%ED%8C%8C%EC%9D%BC.zip" },
+  { label: "실습 파일 (구글 드라이브)", url: "https://drive.google.com/drive/folders/1TfKHswWVINxjC808KO5Ckkx5496lSFvH" },
 ];
 
 // ---------------------------------------------------------------------
